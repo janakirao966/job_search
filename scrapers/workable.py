@@ -1,5 +1,5 @@
 import logging
-import requests
+from .utils import requests_get_resilient
 from .utils import parse_date
 
 logger = logging.getLogger(__name__)
@@ -8,7 +8,7 @@ def scrape_workable_company(company, keywords, timeout=8):
     jobs = []
     try:
         url = f"https://apply.workable.com/api/v1/widget/accounts/{company}"
-        res = requests.get(url, timeout=timeout)
+        res = requests_get_resilient(url, timeout=timeout)
         if res.status_code == 200:
             data = res.json()
             for job in data.get('jobs', []):

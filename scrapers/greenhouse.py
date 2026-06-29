@@ -1,5 +1,5 @@
 import logging
-import requests
+from .utils import requests_get_resilient
 
 logger = logging.getLogger(__name__)
 
@@ -7,7 +7,7 @@ def scrape_greenhouse_company(company, keywords, timeout=8):
     jobs = []
     try:
         url = f"https://boards-api.greenhouse.io/v1/boards/{company}/jobs"
-        res = requests.get(url, timeout=timeout)
+        res = requests_get_resilient(url, timeout=timeout)
         if res.status_code == 200:
             data = res.json()
             for job in data.get('jobs', []):

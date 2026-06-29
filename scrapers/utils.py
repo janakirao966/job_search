@@ -1,5 +1,10 @@
 import re
+import time
+import logging
+import requests
 from datetime import datetime, timezone, timedelta
+
+logger = logging.getLogger(__name__)
 
 def parse_date(date_str):
     if not date_str:
@@ -42,3 +47,49 @@ def parse_relative_date(rel_str):
         return now - timedelta(days=35)
         
     return None
+
+def requests_get_resilient(url, headers=None, timeout=8, max_retries=3, backoff_factor=2):
+    """
+    Wrapper for requests.get that retries on transient errors (429, 5xx) and connection errors.
+    """
+    delay = 1
+    for attempt in range(max_retries):
+        try:
+            res = requests.get(url, headers=headers, timeout=timeout)
+            if res.status_code in (429, 500, 502, 503, 504):
+                if attempt == max_retries - 1:
+                    return res
+                logger.warning(f"GET Request failed with status {res.status_code} for {url}. Retrying in {delay}s...")
+                time.sleep(delay)
+                delay *= backoff_factor
+                continue
+            return res
+        except (requests.exceptions.RequestException, requests.exceptions.Timeout) as e:
+            if attempt == max_retries - 1:
+                raise e
+            logger.warning(f"GET Request failed with error: {e} for {url}. Retrying in {delay}s...")
+            time.sleep(delay)
+            delay *= backoff_factor
+
+def requests_post_resilient(url, json=None, headers=None, timeout=8, max_retries=3, backoff_factor=2):
+    """
+    Wrapper for requests.post that retries on transient errors (429, 5xx) and connection errors.
+    """
+    delay = 1
+    for attempt in range(max_retries):
+        try:
+            res = requests.post(url, json=json, headers=headers, timeout=timeout)
+            if res.status_code in (429, 500, 502, 503, 504):
+                if attempt == max_retries - 1:
+                    return res
+                logger.warning(f"POST Request failed with status {res.status_code} for {url}. Retrying in {delay}s...")
+                time.sleep(delay)
+                delay *= backoff_factor
+                continue
+            return res
+        except (requests.exceptions.RequestException, requests.exceptions.Timeout) as e:
+            if attempt == max_retries - 1:
+                raise e
+            logger.warning(f"POST Request failed with error: {e} for {url}. Retrying in {delay}s...")
+            time.sleep(delay)
+            delay *= backoff_factor

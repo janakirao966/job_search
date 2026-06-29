@@ -1,7 +1,7 @@
 import logging
 import requests
 from urllib.parse import urlparse
-from .utils import parse_relative_date
+from .utils import parse_relative_date, requests_post_resilient
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +25,7 @@ def scrape_workday_company(company_name, base_url, keywords, location_filter="",
             "Content-Type": "application/json",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         }
-        res = requests.post(api_url, json=payload, headers=headers, timeout=timeout)
+        res = requests_post_resilient(api_url, json=payload, headers=headers, timeout=timeout)
         if res.status_code == 200:
             data = res.json()
             for posting in data.get('jobPostings', []):

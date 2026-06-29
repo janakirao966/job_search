@@ -1,5 +1,5 @@
 import logging
-import requests
+from .utils import requests_get_resilient
 from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
@@ -8,7 +8,7 @@ def scrape_lever_company(company, keywords, timeout=8):
     jobs = []
     try:
         url = f"https://api.lever.co/v0/postings/{company}?mode=json"
-        res = requests.get(url, timeout=timeout)
+        res = requests_get_resilient(url, timeout=timeout)
         if res.status_code == 200:
             data = res.json()
             for job in data:
