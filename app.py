@@ -225,10 +225,15 @@ def search_jobs():
         # 1. Jobspy broad boards
         jobspy_sites = [s for s in sources if s in ['indeed', 'linkedin', 'zip_recruiter', 'glassdoor']]
         if jobspy_sites:
-            if override_companies:
+            if override_companies and len(override_companies) <= 5:
                 for company in override_companies:
                     comp_query = f"{keywords} company:\"{company}\""
                     futures[executor.submit(scrape_jobspy, jobspy_sites, comp_query, location, results_wanted, days_ago)] = f"jobspy:{company}"
+            elif override_companies and len(override_companies) > 5:
+                # If there are many companies, do a broad search with a higher result count
+                # and post-filter the results to prevent hitting rate limits with 70+ requests
+                broad_results_wanted = max(results_wanted * 2, 80)
+                futures[executor.submit(scrape_jobspy, jobspy_sites, keywords, location, broad_results_wanted, days_ago)] = "jobspy:broad_for_filtering"
             else:
                 futures[executor.submit(scrape_jobspy, jobspy_sites, keywords, location, results_wanted, days_ago)] = "jobspy"
             
@@ -263,9 +268,19 @@ def search_jobs():
         for future in as_completed(futures):
             source_tag = futures[future]
             try:
-                result = future.result(timeout=10)
+                result = future.result(timeout=25)
                 if result:
-                    all_jobs.extend(result)
+                    if source_tag == "jobspy:broad_for_filtering":
+                        norm_overrides = [normalize_string(c) for c in override_companies if c]
+                        filtered_res = []
+                        for job in result:
+                            job_comp = normalize_string(job.get('company', ''))
+                            if job_comp and any(o in job_comp or job_comp in o for o in norm_overrides):
+                                filtered_res.append(job)
+                        logger.info(f"Broad Jobspy search found {len(result)} jobs; filtered down to {len(filtered_res)} matching specified companies.")
+                        all_jobs.extend(filtered_res)
+                    else:
+                        all_jobs.extend(result)
             except Exception as e:
                 logger.error(f"Source {source_tag} timed out or failed: {e}")
                 errors.append({'source': source_tag, 'message': str(e)})

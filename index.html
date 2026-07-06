@@ -90,6 +90,7 @@
                                 <label for="job-title-input">Job Title / Keywords</label>
                                 <input type="text" id="job-title-input" class="text-input" placeholder="e.g. Test Engineer, QA Automation">
                                 <div class="keyword-tags" style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;">
+                                    <span class="kw-tag" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--panel-border); border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; color: var(--text-secondary); cursor: pointer; transition: var(--transition);" onclick="selectKeyword(this.textContent)">Controls Engineer</span>
                                     <span class="kw-tag" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--panel-border); border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; color: var(--text-secondary); cursor: pointer; transition: var(--transition);" onclick="selectKeyword(this.textContent)">Test Engineer</span>
                                     <span class="kw-tag" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--panel-border); border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; color: var(--text-secondary); cursor: pointer; transition: var(--transition);" onclick="selectKeyword(this.textContent)">PLC Programmer</span>
                                     <span class="kw-tag" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--panel-border); border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; color: var(--text-secondary); cursor: pointer; transition: var(--transition);" onclick="selectKeyword(this.textContent)">DCS Engineer</span>
@@ -116,7 +117,10 @@
                                 </select>
                             </div>
                             <div class="input-group" style="grid-column: span 4;">
-                                <label for="job-companies-input">Target Companies Override (comma-separated slugs, e.g. stripe, netlify, microsoft)</label>
+                                <label for="job-companies-input" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                    <span>Target Companies Override (comma-separated slugs, e.g. stripe, netlify, microsoft)</span>
+                                    <span id="load-agencies-btn" role="button" tabindex="0" style="color: var(--color-indigo); font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: underline; margin-left: auto; outline: none;" onfocus="this.style.outline='2px solid var(--color-indigo)';" onblur="this.style.outline='none';">Load Staffing Agencies</span>
+                                </label>
                                 <input type="text" id="job-companies-input" class="text-input" placeholder="Leave empty to search all configured companies in companies.json">
                             </div>
                         </div>

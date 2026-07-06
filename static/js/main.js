@@ -164,6 +164,17 @@ function setupInputListeners() {
     document.querySelectorAll('input[name="site-name"]').forEach(cb => {
         cb.addEventListener('change', saveSearchInputs);
     });
+
+    const loadAgenciesBtn = document.getElementById('load-agencies-btn');
+    if (loadAgenciesBtn) {
+        loadAgenciesBtn.addEventListener('click', loadStaffingAgencies);
+        loadAgenciesBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                loadStaffingAgencies();
+            }
+        });
+    }
 }
 
 function restoreLastJobs() {
@@ -386,8 +397,44 @@ function updateStats() {
     statInterviewing.textContent = interviewingCount;
 }
 
+const STAFFING_AGENCIES = [
+    "Robert Half", "Aerotek", "TEKsystems", "Randstad", "Kforce",
+    "Brilliant", "PrideStaff", "Advantage Resourcing North America",
+    "Richard, Wayne & Roberts", "Lofton Staffing Services",
+    "Global Employment Solutions", "Staffmark Holdings",
+    "Aston Carter", "PEAK Technical Staffing USA", "AccruePartners",
+    "Bartech Group", "WinterWyman", "Planet Pharma", "Addison Group",
+    "MATRIX Resources", "SNI Companies", "Boly Welch",
+    "Reliance Staffing & Recruiting", "Kimco Staffing Services",
+    "Abacus Group", "Mechanics Hub", "Rx relief", "Sparks Group",
+    "Ultimate Staffing Services", "WSI - Workforce Strategies",
+    "AtWork Group", "Frontline Source Group", "Software Specialists",
+    "Incendia Partners", "LC Staffing", "TRC Staffing Services",
+    "FutureStaff", "TriStarr", "Remedy Intelligent Staffing",
+    "Helpmates Staffing Services", "MDI Group", "ExecuTeam Staffing",
+    "Artisan for Hire", "Belcan", "TekPartners", "Motus Recruiting & Staffing",
+    "EdgeLink", "Smart Resources", "ettain group", "ABR Employment Services",
+    "Advanced Clinical", "The Judge Group", "Extension", "Vitamin T",
+    "TheBestIRS", "OpTech", "Baker Tilly", "Alliance Solutions Group",
+    "Protingent", "Careers In Nonprofits", "Nesco Resource", "Eliassen Group",
+    "The BOSS Group", "DAVIS Companies", "DecisionPathHR", "Staffing Services",
+    "Medix Staffing Solutions", "People Plus", "Weatherby Healthcare", "CompHealth"
+];
+
+function loadStaffingAgencies() {
+    const compInput = document.getElementById('job-companies-input');
+    if (compInput) {
+        compInput.value = STAFFING_AGENCIES.join(', ');
+        saveSearchInputs();
+        showToast("Loaded 70 staffing agencies into override!");
+    }
+}
+
 function selectKeyword(kw) {
     document.getElementById('job-title-input').value = kw;
+    if (kw === 'Controls Engineer') {
+        loadStaffingAgencies();
+    }
     saveSearchInputs();
 }
 
