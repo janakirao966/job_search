@@ -230,10 +230,15 @@ def search_jobs():
                     comp_query = f"{keywords} company:\"{company}\""
                     futures[executor.submit(scrape_jobspy, jobspy_sites, comp_query, location, results_wanted, days_ago)] = f"jobspy:{company}"
             elif override_companies and len(override_companies) > 5:
-                # If there are many companies, do a broad search with a higher result count
-                # and post-filter the results to prevent hitting rate limits with 70+ requests
-                broad_results_wanted = max(results_wanted * 2, 80)
-                futures[executor.submit(scrape_jobspy, jobspy_sites, keywords, location, broad_results_wanted, days_ago)] = "jobspy:broad_for_filtering"
+                # If there are many companies, chunk them to construct boolean OR queries
+                # E.g. "Keywords ("Company A" OR "Company B" ...)"
+                # This ensures we only retrieve relevant listings without spamming 70+ requests.
+                chunk_size = 10
+                chunks = [override_companies[i:i + chunk_size] for i in range(0, len(override_companies), chunk_size)]
+                for idx, chunk in enumerate(chunks):
+                    or_clause = " OR ".join([f'"{c}"' for c in chunk if c])
+                    comp_query = f"{keywords} ({or_clause})"
+                    futures[executor.submit(scrape_jobspy, jobspy_sites, comp_query, location, results_wanted, days_ago)] = f"jobspy:chunk_{idx}"
             else:
                 futures[executor.submit(scrape_jobspy, jobspy_sites, keywords, location, results_wanted, days_ago)] = "jobspy"
             
@@ -270,14 +275,14 @@ def search_jobs():
             try:
                 result = future.result(timeout=25)
                 if result:
-                    if source_tag == "jobspy:broad_for_filtering":
+                    if source_tag.startswith("jobspy:chunk_"):
                         norm_overrides = [normalize_string(c) for c in override_companies if c]
                         filtered_res = []
                         for job in result:
                             job_comp = normalize_string(job.get('company', ''))
                             if job_comp and any(o in job_comp or job_comp in o for o in norm_overrides):
                                 filtered_res.append(job)
-                        logger.info(f"Broad Jobspy search found {len(result)} jobs; filtered down to {len(filtered_res)} matching specified companies.")
+                        logger.info(f"Chunk search {source_tag} found {len(result)} jobs; filtered down to {len(filtered_res)} matching specified companies.")
                         all_jobs.extend(filtered_res)
                     else:
                         all_jobs.extend(result)
